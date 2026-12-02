@@ -80,6 +80,11 @@
       "{{APP_HOST}}"
     ]
   },
+  "postgres": {
+    "adoptRoles": [
+      "travelmapster_user"
+    ]
+  },
   "pipeline": {
     "variables": {
       "APP_ONBOARDING": "true"

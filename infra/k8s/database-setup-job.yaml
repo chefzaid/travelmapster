@@ -37,12 +37,15 @@ spec:
               export PGPASSWORD="${POSTGRES_ADMIN_PASSWORD}"
               PSQL="psql -v ON_ERROR_STOP=1 -h postgres.swirl.internal -U ${POSTGRES_ADMIN_USER} -d postgres"
 
+              # The setup login may be a provisioning login (CREATEDB, CREATEROLE), which
+              # PostgreSQL does not let name NOSUPERUSER in ALTER ROLE; it cannot create
+              # or grant a superuser anyway.
               echo "Ensuring travelmapster_user exists with the current password..."
               $PSQL --set=app_password="$APP_DB_PASSWORD" <<'SQL'
               SELECT format('CREATE ROLE travelmapster_user WITH LOGIN PASSWORD %L', :'app_password')
               WHERE NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'travelmapster_user')
               \gexec
-              SELECT format('ALTER ROLE travelmapster_user WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD %L', :'app_password')
+              SELECT format('ALTER ROLE travelmapster_user WITH LOGIN NOCREATEDB NOCREATEROLE PASSWORD %L', :'app_password')
               \gexec
               SQL
 
