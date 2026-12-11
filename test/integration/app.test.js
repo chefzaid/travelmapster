@@ -56,7 +56,11 @@ test('security headers are set', async () => {
     assert.match(csp, /script-src 'self'/);
     assert.match(csp, /frame-ancestors 'none'/);
     assert.equal(res.headers['x-content-type-options'], 'nosniff');
+    assert.equal(res.headers['cross-origin-resource-policy'], 'same-origin');
     assert.equal(res.headers['x-powered-by'], undefined);
+
+    const favicon = await request(ctx.app).get('/favicon.svg').expect(200);
+    assert.equal(favicon.headers['cross-origin-resource-policy'], 'cross-origin');
 });
 
 test('health and readiness endpoints', async () => {

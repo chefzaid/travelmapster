@@ -186,6 +186,13 @@ function createApp({ config, pool, logger, metrics, geocoder, places, state = { 
         index: false,
         setHeaders: res => res.set('Cache-Control', immutable)
     }));
+    // The platform portal on another subdomain embeds the favicon directly; allow
+    // cross-origin embedding for the public icon while keeping Helmet's same-origin
+    // policy everywhere else.
+    app.get('/favicon.svg', (_req, res, next) => {
+        res.set('Cross-Origin-Resource-Policy', 'cross-origin');
+        next();
+    });
     // Unversioned paths (the favicon, older links) always revalidate.
     for (const mount of [assets.placeholder, '/']) {
         app.use(mount, brotliStatic(PUBLIC_DIR, 'no-cache', compressed), express.static(PUBLIC_DIR, { index: false, setHeaders: res => res.set('Cache-Control', 'no-cache') }));
